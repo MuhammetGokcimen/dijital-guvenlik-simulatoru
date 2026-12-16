@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dijital Güvenlik ve Oltalama Simülatörü</title>
+  <style>
+    :root {
+      --bg: #070d19;
+      --card: #0f172a;
+      --card-soft: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #06b6d4;
+      --accent-hover: #0891b2;
+      --border: rgba(148, 163, 184, 0.16);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100vh;
+      overflow-x: hidden;
+      background: radial-gradient(circle at top, #13233a 0%, var(--bg) 65%);
+      color: var(--text);
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 680px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #67e8f9;
+      background: rgba(6, 182, 212, 0.14);
+      border: 1px solid rgba(6, 182, 212, 0.35);
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      font-size: 24px;
+      line-height: 1.3;
+      margin-bottom: 10px;
+    }
+
+    p {
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    .section-label {
+      display: block;
+      margin-top: 20px;
+      margin-bottom: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #e2e8f0;
+    }
+
+    .count-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .count-btn {
+      background: var(--card-soft);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 12px 8px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 14px;
+      transition: 0.2s ease;
+    }
+
+    .count-btn:hover,
+    .count-btn.active {
+      border-color: var(--accent);
+      background: rgba(6, 182, 212, 0.18);
+      color: #67e8f9;
+    }
+
+    .custom-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 22px;
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid var(--border);
+      padding: 10px 14px;
+      border-radius: 12px;
+    }
+
+    .custom-row span {
+      font-size: 13px;
+      color: var(--muted);
+      flex: 1;
+    }
+
+    .custom-row input {
+      width: 84px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      background: var(--card-soft);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      padding: 14px 18px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #03131b;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      color: #ffffff;
+    }
+
+    .progress-wrap {
+      margin-bottom: 18px;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: var(--card-soft);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), #38bdf8);
+      transition: width 0.3s ease;
+    }
+
+    .phone-box {
+      background: #090f1d;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 16px;
+      padding: 18px;
+      margin: 14px 0 20px;
+    }
+
+    .msg-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+    }
+
+    .sender {
+      color: #e2e8f0;
+      font-weight: 700;
+    }
+
+    .msg-body {
+      font-size: 15px;
+      color: #f1f5f9;
+      line-height: 1.65;
+      word-break: break-word;
+    }
+
+    .choice-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .btn-safe {
+      background: rgba(34, 197, 94, 0.14);
+      color: #4ade80;
+      border: 1px solid rgba(34, 197, 94, 0.35);
+    }
+
+    .btn-safe:hover {
+      background: rgba(34, 197, 94, 0.24);
+    }
+
+    .btn-scam {
+      background: rgba(239, 68, 68, 0.14);
+      color: #f87171;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+
+    .btn-scam:hover {
+      background: rgba(239, 68, 68, 0.24);
+    }
+
+    .feedback {
+      margin-top: 16px;
+      padding: 15px 17px;
+      border-radius: 12px;
+      font-size: 14px;
+      line-height: 1.6;
+      display: none;
+    }
+
+    .feedback.correct {
+      display: block;
+      background: rgba(34, 197, 94, 0.12);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      color: #dcfce7;
+    }
+
+    .feedback.wrong {
+      display: block;
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #fee2e2;
+    }
+
+    .score-big {
+      font-size: 42px;
+      font-weight: 800;
+      color: var(--accent);
+      margin: 12px 0 6px;
+    }
+
+    .status-note {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 12px;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    @media (max-width: 540px) {
+      .container {
+        padding: 20px;
+      }
+      .count-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .choice-row {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container" id="app-root">
+    <div id="start-screen">
+      <span class="badge">Zor Seviye • 28 Soruluk Havuzdan Rastgele</span>
+      <h1>İnce Detaylı Dijital Güvenlik Testi</h1>
+      <p>
+        Buradaki senaryolarda "xyz" görünce atlamak ya da her linki körü körüne güvenli saymak işini zorlaştırır.
+        Alt alan adlarına, yazım hilelerine, e-posta başlıklarına ve bağlama dikkat et.
+      </p>
+
+      <label class="section-label">Kaç soru çözmek istersin?</label>
+      <div class="count-grid" id="count-buttons">
+        <button type="button" class="count-btn" data-count="5">5 Soru</button>
+        <button type="button" class="count-btn active" data-count="10">10 Soru</button>
+        <button type="button" class="count-btn" data-count="15">15 Soru</button>
+        <button type="button" class="count-btn" data-count="20">20 Soru</button>
+      </div>
+
+      <div class="custom-row">
+        <span>Özel soru sayısı gir (3 - 28 arası):</span>
+        <input type="number" id="custom-count" min="3" max="28" value="10" />
+      </div>
+
+      <p class="status-note" style="margin: 0 0 14px;">Bilgilendirme: Test tamamlandığında verdiğin yanıtlar, doğru/yanlış durumları ve toplam puanın anonim olarak sosyal sorumluluk projesinin istatistiklerinde kullanılmak üzere kaydedilir. Ad, telefon veya e-posta istenmez.</p>
+      <button type="button" class="btn btn-primary" id="start-btn">Rastgele Teste Başla</button>
+    </div>
+
+    <div id="quiz-screen" class="hidden">
+      <div class="progress-wrap">
+        <div class="progress-meta">
+          <span id="q-counter">Soru 1 / 10</span>
+          <span id="q-score">Puan: 0</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+      </div>
+
+      <h2 id="q-title" style="font-size: 18px;"></h2>
+
+      <div class="phone-box">
+        <div class="msg-header">
+          <span class="sender" id="q-sender"></span>
+          <span id="q-channel"></span>
+        </div>
+        <div class="msg-body" id="q-body"></div>
+      </div>
+
+      <div class="choice-row" id="choice-buttons">
+        <button type="button" class="btn btn-safe" id="btn-safe">Güvenli</button>
+        <button type="button" class="btn btn-scam" id="btn-scam">Dolandırıcı / Tuzak</button>
+      </div>
+
+      <div class="feedback" id="feedback-box"></div>
+
+      <button type="button" class="btn btn-primary hidden" id="next-btn" style="margin-top: 14px;">
+        Sonraki Soru
+      </button>
+    </div>
+
+    <div id="result-screen" class="hidden">
+      <span class="badge">Simülasyon Tamamlandı</span>
+      <h1>Sonuç Raporun</h1>
+      <div class="score-big" id="final-score">0 / 10</div>
+      <p id="result-comment"></p>
+      <p class="status-note" id="form-status">Sonuçlar Google Form'a gönderiliyor...</p>
+
+      <button type="button" class="btn btn-primary" id="restart-btn" style="margin-top: 20px;">
+        Yeni Rastgele Test Başlat
+      </button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      // Google Apps Script web uygulamanızı dağıttıktan sonra URL'yi buraya ekleyin.
+      const DATA_ENDPOINT_URL = "https://script.google.com/macros/s/AKfycbxL1VvXKvv2VFfEIplNdD4K11OTidf8XoAmnFFQL2K8yYc5Ca7QYdaUxxpEttH94n3Njg/exec";
+
+      const questionPool = [
+        {
+          title: "Vakıf Duyurusu & Bağlantı Uzantısı",
+          sender: "Anadolu Eğitim Vakfı",
+          channel: "E-posta • 10:12",
+          body: "2026-2027 dönem burs mülakat sonuçları ve belge yükleme ekranı yayınlandı: aev-vakif-basvuru.org/portal",
+          isScam: true,
+          tag: "S01-VakifOrg",
+          explain: "Kurumun kendi alan adı yerine '.org' ile kurulmuş üçüncü parti bir alan adı kullanılmış. Bazı sorularda uzantı '.xyz' değil '.org' olmalıydı çünkü saldırganlar '.org' uzantısını 'sivil toplum, vakıf veya dernek gibi güvenilir görünür' algısı yaratmak için bilinçli seçer."
+        },
+        {
+          title: "Açık Kaynak & Akademik Etkinlik Sayfası",
+          sender: "Linux Kullanıcıları Derneği",
+          channel: "E-posta • 11:40",
+          body: "Hafta sonu düzenlenecek açık kaynak atölyesi programı ve salon bilgileri şu adreste yayınlandı: lkdd.org.tr/etkinlik",
+          isScam: false,
+          tag: "S02-DernekGovTr",
+          explain: "Derneğin bilinen resmi adresi ve 'org.tr' yapısı tutarlı; ekstra bilgi ya da ödeme istemiyor. Bazı sorularda uzantı '.xyz' değil '.org' olmalıydı ama bu örnekte asıl kontrol edilmesi gereken alan adının tamamının kuruma ait olmasıdır."
+        },
+        {
+          title: "Alışveriş Kuponu ve Benzer Karakter",
+          sender: "Trendyol Destek",
+          channel: "SMS • 16:08",
+          body: "Hesabınıza tanımlı 350 TL kuponu bugün kullanmak için giriş yapın: trеndyol-kupon-merkezi.com",
+          isScam: true,
+          tag: "S03-Homoglyph",
+          explain: "Görünüşte 'trendyol' yazıyor ama Kiril alfabesindeki 'е' karakteriyle benzer harf saldırısı yapılmış. Bazı sorularda uzantı '.xyz' değil '.org' olmalıydı ancak burada sorun uzantıdan ziyade tarayıcının farklı alfabedeki harfe çevirdiği sahte alan adıdır."
+        },
+        {
+          title: "Banka Bildiriminde Sahte Alt Alan Adı",
+          sender: "Garanti Mobil",
+          channel: "SMS • 18:22",
+          body: "Şüpheli cihaz oturumu algılandı. Oturumu kapatmak için doğrulama yapın: bonuspac.com.tr.guvenlik-kontrol-merkezi.com",
+          isScam: true,
+          tag: "S04-Subdomain",
+          explain: "Ana alan adı 'bonuspac.com.tr' değil, en sondaki 'guvenlik-kontrol-merkezi.com'dur! Saldırganlar resmi görünen kelimeleri alt alan adı olarak başa dizer. Bazı sorularda uzantı '.xyz' değil '.org' olmalıydı ama burada asıl kritik nokta noktalardan sonra gelen asıl kök alan adıdır."
+        },
+        {
+          title: "Üniversite Kütüphane Veritabanı Erişimi",
+          sender: "Üniversite Kütüphanesi",
+          channel: "E-posta • 13:05",
+          body: "Kampüs dışı makale erişimi için bağlantı güncellendi. Kurumsal kullanıcı adınızla giriş yapabilirsiniz: kutuphane.sakarya.edu.tr",
+          isScam: false,
+          tag: "S05-EduTr",
+          explain: "'.edu.tr' uzantısı ve doğrudan kurumun resmi alt alan adı kullanılmış; ekstra ödeme veya şifre sıfırlama bağlantısı içermiyor. Bazı sorularda uzantı '.xyz' değil '.org' olmalıydı ama bu senaryoda kurumsal '.edu.tr' kök yapısı ve bağlantının doğallığı güven verir."
+        },
+        {
+          title: "Kargo Gümrük / Vergi Bahanesi",
+          sender: "DHL Express",
+          channel: "SMS • 08:50",
+          body: "Yurt dışı gönderiniz gümrükte bekliyor. 64,90 TL gümrük tahsilatı yapılmadan dağıtıma çıkmayacaktır: dhl-gumruk-odeme.com",
+          isScam: true,
+          tag: "S06-GumrukUcreti",
+          explain: "Küçük bir ödeme ('64,90 TL') koyarak kart bilgisi ve 3D Secure onayı toplama taktiğidir. Bazı sorularda uzantı '.xyz' değil '.org' olmalıydı fakat burada '.com' kullanılmış olsa bile kargo firmasının resmi alan adı dışında ödeme sayfasına yönlendirmesi dolandırıcılık işaretidir."
+        },
+        {
+          title: "E-Devlet Benzeri Görünüm & Sahte Yönlendirme",
+          sender: "e-Devlet Kapısı",
+          channel: "SMS • 12:19",
+          body: "Adınıza kayıtlı hat/abonelik sorgulama bildirimi: turkiye-gov-tr-sorgulama.org/giris",
+          isScam: true,
+          tag: "S07-EDevletSahteOrg",
+          explain: "Resmi adres 'turkiye.gov.tr' iken tirelerle ayrılmış 'turkiye-gov-tr-sorgulama.org' kullanılmış. Bazı sorularda uzantı '.xyz' değil '.org' olmalıydı; kurbanlar '.org' uzantısını 'kurumsal veya resmi' sanıp tireli sahte adrese kanabiliyor."
+        },
+        {
+          title: "GitHub Güvenlik Uyarısı Bildirimi",
+          sender: "GitHub Security",
+          channel: "E-posta • 15:47",
+          body: "Depolarınızdan birinde eski bir bağımlılık için güvenlik uyarısı açıldı. Detayları doğrudan github.com üzerinden kontrol edebilirsiniz.",
+          isScam: false,
+          tag: "S08-GitHubAlert",
+          explain: "Aciliyet yaratmadan, şifre veya erişim anahtarı istemeden ve seni doğrudan bildiğin 'github.com' adresine yönlendiren standart bir bildirimdir. Bazı sorularda uzantı '.xyz' değil '.org' olmalıydı ama burada sahte bir bağlantı baskısı yoktur."
+        },
+        {
+          title: "WhatsApp Hesap Doğrulama Kodu İsteği",
+          sender: "Ahmet (Eski Sınıf Arkadaşı)",
+          channel: "WhatsApp • 21:04",
+          body: "Selam, telefonum bozuldu da yeni cihaza geçerken sana 6 haneli kod gelmiş olabilir mi? Geldiyse ekran görüntüsü atar mısın?",
+          isScam: true,
+          tag: "S09-WhatsAppKod",
+          explain: "Senin hesabına sızmaya çalışan saldırgan kendi cihazından giriş başlatır ve SMS veya onay kodunu senden ister. Bazı sorularda uzantı '.xyz' değil '.org' olmalıydı ama burada hiç bağlantı yok; doğrudan sosyal mühendislikle doğrulama kodu çalma var."
+        },
+        {
+          title: "Abonelik Fatura Yenileme & İptal Bağlantısı",
+          sender: "Figma Billing",
+          channel: "E-posta • 09:33",
+          body: "Yıllık planınız 24 saat içinde otomatik yenilenecek. İptal etmek veya kart güncellemek için: figma-billing-support.com",
+          isScam: true,
+          tag: "S10-SahteFatura",
+          explain: "Gerçek hizmet 'figma.com' üzerinden yönetilir; 'figma-billing-support.com' gibi yan alan adları kart avlamak için kurulur. Bazı sorularda uzantı '.xyz' değil '.org' olmalıydı ancak burada '.com' olsa bile alan adının resmi markaya ait olmaması kritik farktır."
+        },
+        {
+          title: "Resmi Vergi / İcra Dosyası Algısı",
+          sender: "UYAP Bilgilendirme",
+          channel: "SMS • 17:12",
+          body: "Hakkınızda açılan dosya detayını incelemek ve itiraz dilekçesi oluşturmak için: uyap-vatandas-portal.org",
+          isScam: true,
+          tag: "S11-UyapOrg",
+          explain: "Korkutucu hukuki veya icra ifadesiyle panik yaratıp sahte adrese yönlendiriyor. Bazı sorularda uzantı '.xyz' değil '.org' olmalıydı; bu soruda '.org' seçilmesinin amacı sahte portalı 'kamu veya kurum sitesi' gibi gösterebilmektir."
+        },
+        {
+          title: "Kurumsal E-Posta Gönderen Adresi Kontrolü",
+          sender: "İK Departmanı",
+          channel: "E-posta • 10:02",
+          body: "Maaş bordrosu ve yan hak güncelleme formunu doldurmak için tıklayın. (Gönderen adresi: ik@sirket-bordro-sistemi.com)",
+          isScam: true,
+          tag: "S12-BordroPhishing",
+          explain: "Ekranda 'İK Departmanı' yazsa da gönderen adresindeki alan adı şirketin ana alan adı değil, dışarıdan alınmış 'sirket-bordro-sistemi.com'. Bazı sorularda uzantı '.xyz' değil '.org' olmalıydı ama burada gönderen alan adı uyuşmazlığı ele veriyor."
+        },
+        {
+          title: "Standart E-Ticaret Sipariş Durumu",
+          sender: "Hepsiburada",
+          channel: "E-posta • 19:18",
+          body: "Siparişiniz kargoya verilmiştir. Kargo takip numarasını doğrudan kendi uygulamanızdaki 'Siparişlerim' ekranından görebilirsiniz.",
+          isScam: false,
+          tag: "S13-KendiUygulama",
+          explain: "Harici bir bağlantıya zorlamıyor, şifre veya kart istemiyor ve işlemi kendi bildiğin resmi uygulama üzerinden yapmanı söylüyor. Bazı sorularda uzantı '.xyz' değil '.org' olmalıydı ama bu örnekte sahte yönlendirme hiç yok."
+        },
+        {
+          title: "Kripto / Yatırım Airdrop Daveti",
+          sender: "Telegram Duyuru Kanalı",
+          channel: "Telegram • 23:10",
+          body: "Yeni listelenen token için erken erişim cüzdan bağlantısı açıldı! Cüzdanını bağla ve 2.500 token talep et: claim-airdrop-reward.org",
+          isScam: true,
+          tag: "S14-CuzdanDrainer",
+          explain: "'Bedava token veya ödül' vaadiyle cüzdan izni onaylatıp cüzdandaki bakiyeyi boşaltan oltalama saldırısıdır. Bazı sorularda uzantı '.xyz' değil '.org' olmalıydı; burada '.org' kullanılması sahte etkinliğe meşruiyet süsü vermek içindir."
+        },
+        {
+          title: "Sahte İş Teklifi & Uzaktan Çalışma Formu",
+          sender: "Uzaktan İşe Alım Ekibi",
+          channel: "Mesajlaşma",
+          body: "Saatlik 45 USD bütçeli veri etiketleme pozisyonu için uygunsunuz. Başvuru için kimlik ön/arka yüzü ve IBAN bilginizi formu doldurarak iletin.",
+          isScam: true,
+          tag: "S15-KimlikIbanAvı",
+          explain: "Yüksek görünen ücret vaadiyle daha işe başlamadan kimlik fotokopisi ve kişisel veri toplamak kimlik hırsızlığı veya dolandırıcılıkta aracılık riski taşır. Bazı sorularda uzantı '.xyz' değil '.org' olmalıydı ama burada doğrudan veri ve kimlik sızdırma tuzağı var."
+        },
+        {
+          title: "Resmi Vakıf Bağış Sayfası Doğrulaması",
+          sender: "TEMA Vakfı",
+          channel: "E-posta • 14:25",
+          body: "Fidan bağışı sertifikanız oluşturuldu. Bağış kayıtlarını tema.org.tr adresi üzerinden sorgulayabilirsiniz.",
+          isScam: false,
+          tag: "S16-TemaResmi",
+          explain: "Kurumun doğrudan kendi '.org.tr' adresini veriyor ve ek bilgi talep etmiyor. Bazı sorularda uzantı '.xyz' değil '.org' olmalıydı; bu soruda ise resmi alan adının birebir doğru olması belirleyicidir."
+        },
+        {
+          title: "QR Kodlu Otopark / Park Ücreti Tuzağı",
+          sender: "Açık Otopark Direği",
+          channel: "Fiziksel QR Kod",
+          body: "Otopark çıkış QR kodunu okuttunuz; açılan mobil sayfada plaka girildikten sonra kart numarası ve CVV isteniyor.",
+          isScam: true,
+          tag: "S17-Quishing",
+          explain: "Fiziksel QR kodların üzerine sahte QR etiket yapıştırılması çok yaygınlaştı. Bazı sorularda uzantı '.xyz' değil '.org' olmalıydı ama burada adres çubuğundaki sahte sayfayı fark etmeden kart girmek asıl risktir."
+        },
+        {
+          title: "Sahte Yazılım Güncelleme Penceresi",
+          sender: "Tarayıcı Bildirimi",
+          channel: "Web Bildirimi",
+          body: "Video oynatıcınız güncel değil. Videoyu izlemek için 'codec_update_setup.exe' dosyasını indirip çalıştırın.",
+          isScam: true,
+          tag: "S18-ZararliExe",
+          explain: "Web sitesinde video izlemek için '.exe' dosyası indirmek ve çalıştırmak zararlı yazılım bulaştırmanın en klasik yollarından biridir. Bazı sorularda uzantı '.xyz' değil '.org' olmalıydı ancak burada uzantıdan çok '.exe' çalıştırma tehlikesi öne çıkar."
+        },
+        {
+          title: "İK / BT Departmanından Zorunlu Şifre Sıfırlama",
+          sender: "BT Güvenlik Ekibi",
+          channel: "E-posta • 08:10",
+          body: "Parolanızın süresi 2 saat içinde dolacak. Mevcut şifrenizi ve yeni şifrenizi aynı anda girerek koruyun: sifre-yenileme-portal.org",
+          isScam: true,
+          tag: "S19-MevcutSifreIsteği",
+          explain: "Şifre sıfırlama ekranında 'mevcut şifreni' isteyen sahte formlar, girdiğin an şifreni saldırganın sunucusuna gönderir. Bazı sorularda uzantı '.xyz' değil '.org' olmalıydı; bu örnekte '.org' ile resmi panel havası verilip kimlik bilgisi avlanıyor."
+        },
+        {
+          title: "İkinci El İlanında Dış Bağlantı & Kapora Yönlendirmesi",
+          sender: "İlan Alıcısı",
+          channel: "Mesajlaşma • 20:45",
+          body: "Ürünü hemen alacağım, güvenli ödeme bağlantısını şu adresten oluşturdum; kargo kodunu girip onaylar mısın: guvenli-odeme-ilan.com",
+          isScam: true,
+          tag: "S20-SahteGuvenliOdeme",
+          explain: "Platform içi mesajlaşmadan çıkıp dışarıdaki sahte 'güvenli ödeme' bağlantılarına yönlendirmek dolandırıcılıkta çok sık kullanılır. Bazı sorularda uzantı '.xyz' değil '.org' olmalıydı ama burada platform dışı sahte bağlantı en net kırmızı bayraktır."
+        },
+        {
+          title: "Resmi Merkez Bankası / Kamu Duyurusu",
+          sender: "TCMB Duyuru",
+          channel: "Haber Bülteni",
+          body: "Para politikası kurulu özet metni tcmb.gov.tr adresinde yayımlanmıştır. Kurumun resmi sitesinden erişebilirsiniz.",
+          isScam: false,
+          tag: "S21-GovTrResmi",
+          explain: "Doğrudan resmi '.gov.tr' adresini işaret ediyor ve kişisel veya finansal hiçbir bilgi talep etmiyor. Bazı sorularda uzantı '.xyz' değil '.org' olmalıydı ama burada resmi kamu alan adı yapısı nettir."
+        },
+        {
+          title: "HGS / Otoyol Geçiş Cezası Bildirimi",
+          sender: "HGS BILGI",
+          channel: "SMS • 11:04",
+          body: "Ödenmemiş geçiş ücretiniz bulunmaktadır. Faiz binmemesi için sorgulama ve ödeme yapın: hgs-gecis-sorgula.org",
+          isScam: true,
+          tag: "S22-HgsSahteOrg",
+          explain: "Faiz veya ceza korkusuyla hızlı işlem yaptırmaya çalışıyor. Bazı sorularda uzantı '.xyz' değil '.org' olmalıydı; saldırganlar '.org' uzantısını 'kurumsal veya resmi bilgi sitesi' gibi gösterebilmek için tercih eder."
+        },
+        {
+          title: "E-Posta Başlığında Yanıt Adresi Farkı",
+          sender: "Muhasebe Birimi",
+          channel: "E-posta • 16:50",
+          body: "Ekli faturadaki IBAN güncellenmiştir, ödemeyi yeni hesaba geçiniz. (Yanıtla adresi: tahsilat-dis-hesap@gmail.com)",
+          isScam: true,
+          tag: "S23-IbanDegisikligi",
+          explain: "'Yanıtla' adresinin kurumsal adres yerine farklı bir e-postaya yönlendirilmesi ve son anda IBAN değiştirilmesi şirket içi dolandırıcılık taktiğidir. Bazı sorularda uzantı '.xyz' değil '.org' olmalıydı ama burada IBAN ve yanıt adresi kontrolü hayatidir."
+        },
+        {
+          title: "Açık Kaynak Kütüphane Dokümantasyonu",
+          sender: "Python Belgeleri",
+          channel: "Tarayıcı Yer İmi",
+          body: "Standart kütüphane modülleri ve sürüm notları docs.python.org adresinde yer almaktadır.",
+          isScam: false,
+          tag: "S24-PythonOrg",
+          explain: "'docs.python.org' projenin kendi resmi dokümantasyon adresidir. Bazı sorularda uzantı '.xyz' değil '.org' olmalıydı; işte burada '.org' uzantısı gerçekten meşru bir açık kaynak projesine ait olduğu için güvenlidir."
+        },
+        {
+          title: "Sahte Sosyal Medya Mavi Tik / Hesap Kapatma",
+          sender: "Meta Telif Ekibi",
+          channel: "E-posta • 03:40",
+          body: "Telif hakkı ihlali nedeniyle hesabınız 24 saat içinde kalıcı silinecektir. İtiraz formu: meta-appeal-review.org",
+          isScam: true,
+          tag: "S25-TelifIhlaliOrg",
+          explain: "'Hesabın kapanacak' paniğiyle sahte giriş sayfasına çekip kullanıcı adı ve şifre çalma taktiğidir. Bazı sorularda uzantı '.xyz' değil '.org' olmalıydı; bu senaryoda '.org' uzantısı resmi bir inceleme paneli izlenimi vermek için kullanılmış."
+        },
+        {
+          title: "Fatura Ödeme Makbuzu Bildirimi",
+          sender: "Elektrik Dağıtım",
+          channel: "E-posta • 12:48",
+          body: "Otomatik ödeme talimatınızla son faturanız tahsil edilmiştir. Detaylar dağıtım şirketinin kendi portalında görüntülenebilir.",
+          isScam: false,
+          tag: "S26-FaturaMakbuz",
+          explain: "Ödeme tamamlanmış bilgilendirmesi veriyor, acil bağlantı veya kart bilgisi istemiyor. Bazı sorularda uzantı '.xyz' değil '.org' olmalıydı ama burada hiçbir şüpheli bağlantı veya şifre talebi bulunmuyor."
+        },
+        {
+          title: "Sahte Kargo Takip Uygulaması İndirme",
+          sender: "Kargo Takip",
+          channel: "SMS • 15:11",
+          body: "Canlı kurye konumunu görmek için mobil uygulamamızı kurun: kargo-canli-takip.org/indir",
+          isScam: true,
+          tag: "S27-SahteUygulamaOrg",
+          explain: "Kargo takibi için dışarıdan bilinmeyen bir bağlantıdan uygulama indirtmek cihaz güvenliğini tehlikeye atar. Bazı sorularda uzantı '.xyz' değil '.org' olmalıydı; burada '.org' uzantısı 'resmi servis' süsü vermek için seçilmiş."
+        },
+        {
+          title: "Güvenli Parola Yöneticisi Uyarısı",
+          sender: "Bitwarden",
+          channel: "Uygulama İçi Uyarı",
+          body: "Kayıtlı bir hesabınız için kullandığınız parola, daha önce sızdırılan veri ihlali listelerinde eşleşti. Parolanızı değiştirmeniz önerilir.",
+          isScam: false,
+          tag: "S28-ParolaIhlalUyarisi",
+          explain: "Kendi parola yöneticinin verdiği standart güvenlik tavsiyesidir; harici bir bağlantıya zorlamadan ilgili siteden şifreni güncellemeni önerir. Bazı sorularda uzantı '.xyz' değil '.org' olmalıydı ama burada saldırgan yönlendirmesi yoktur."
+        }
+      ];
+
+      let selectedCount = 10;
+      let activeQuestions = [];
+      let currentIdx = 0;
+      let score = 0;
+      let wrongList = [];
+      let answerRecords = [];
+      let quizStartedAt = null;
+      let sessionId = null;
+
+      function createSessionId() {
+        if (window.crypto && typeof window.crypto.randomUUID === "function") {
+          return window.crypto.randomUUID();
+        }
+        return "oturum-" + Date.now() + "-" + Math.random().toString(36).slice(2);
+      }
+
+      function shuffleArray(arr) {
+        const copy = [...arr];
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function renderQuestion() {
+        const q = activeQuestions[currentIdx];
+        document.getElementById("q-counter").textContent = "Soru " + (currentIdx + 1) + " / " + activeQuestions.length;
+        document.getElementById("q-score").textContent = "Puan: " + score;
+        document.getElementById("progress-fill").style.width = ((currentIdx / activeQuestions.length) * 100) + "%";
+        document.getElementById("q-title").textContent = q.title;
+        document.getElementById("q-sender").textContent = q.sender;
+        document.getElementById("q-channel").textContent = q.channel;
+        document.getElementById("q-body").textContent = q.body;
+
+        const fb = document.getElementById("feedback-box");
+        fb.className = "feedback";
+        fb.innerHTML = "";
+        document.getElementById("choice-buttons").classList.remove("hidden");
+        document.getElementById("next-btn").classList.add("hidden");
+      }
+
+      function answerQuestion(userSaidScam) {
+        const q = activeQuestions[currentIdx];
+        const isCorrect = userSaidScam === q.isScam;
+        const fb = document.getElementById("feedback-box");
+
+        answerRecords.push({
+          questionTag: q.tag,
+          questionTitle: q.title,
+          sender: q.sender,
+          channel: q.channel,
+          correctAnswer: q.isScam ? "Dolandırıcı / Tuzak" : "Güvenli",
+          participantAnswer: userSaidScam ? "Dolandırıcı / Tuzak" : "Güvenli",
+          isCorrect: isCorrect
+        });
+
+        if (isCorrect) {
+          score++;
+          fb.className = "feedback correct";
+          fb.innerHTML = "<strong>Doğru!</strong> " + q.explain;
+        } else {
+          wrongList.push(q.tag);
+          fb.className = "feedback wrong";
+          if (!userSaidScam && q.isScam) {
+            fb.innerHTML = "<strong>Güvenli Değildi, Dolandırıcılıktı!</strong> " + q.explain;
+          } else if (userSaidScam && !q.isScam) {
+            fb.innerHTML = "<strong>Dolandırıcılık Değil, Güvenliydi!</strong> " + q.explain;
+          } else {
+            fb.innerHTML = "<strong>Hatalı Tahmin!</strong> " + q.explain;
+          }
+        }
+
+        document.getElementById("q-score").textContent = "Puan: " + score;
+        document.getElementById("choice-buttons").classList.add("hidden");
+        const nextBtn = document.getElementById("next-btn");
+        nextBtn.textContent = currentIdx === activeQuestions.length - 1 ? "Sonuçları Gör" : "Sonraki Soru";
+        nextBtn.classList.remove("hidden");
+      }
+
+      function showResults() {
+        document.getElementById("progress-fill").style.width = "100%";
+        document.getElementById("quiz-screen").classList.add("hidden");
+        document.getElementById("result-screen").classList.remove("hidden");
+
+        const total = activeQuestions.length;
+        const ratio = score / total;
+        document.getElementById("final-score").textContent = score + " / " + total;
+
+        let comment = "";
+        if (ratio >= 0.8) {
+          comment = "Sağlam analiz: Alt alan adlarını, benzer karakterleri ve sosyal mühendislik oyunlarını kolayca yakaladın.";
+        } else if (ratio >= 0.5) {
+          comment = "Orta-iyi seviye: Bazı detayları fark ettin ama kurnaz tuzaklarda açık verebiliyorsun. Açıklamalardaki alan adı ve bağlam notlarına göz at.";
+        } else {
+          comment = "Zor seviyede açık çok: Saldırganlar tam da bu ince detaylardan vuruyor. Her bağlantıda kök alan adını ve isteğin kaynağını mutlaka kontrol et.";
+        }
+        document.getElementById("result-comment").textContent = comment;
+
+        const statusEl = document.getElementById("form-status");
+        if (!DATA_ENDPOINT_URL || DATA_ENDPOINT_URL.includes("APPS_SCRIPT_WEB_APP_URL_BURAYA")) {
+          statusEl.textContent = "Test tamamlandı. Veri kaydı henüz etkin değil; proje yöneticisinin kayıt bağlantısını tanımlaması gerekiyor.";
+          return;
+        }
+
+        const completedAt = new Date();
+        const payload = {
+          sessionId: sessionId,
+          startedAt: quizStartedAt ? quizStartedAt.toISOString() : null,
+          completedAt: completedAt.toISOString(),
+          durationSeconds: quizStartedAt ? Math.round((completedAt - quizStartedAt) / 1000) : null,
+          questionCount: total,
+          score: score,
+          percentage: Math.round(ratio * 1000) / 10,
+          answers: answerRecords
+        };
+
+        statusEl.textContent = "Sonuçların anonim istatistiklere gönderilmesi deneniyor...";
+        fetch(DATA_ENDPOINT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        })
+          .then(function () {
+            statusEl.textContent = "Sonuç gönderim isteği iletildi. Katkın için teşekkürler!";
+          })
+          .catch(function () {
+            statusEl.textContent = "Sonuçların ekranda hazır; ancak veri gönderiminde bağlantı hatası oluştu.";
+          });
+      }
+
+      document.addEventListener("click", function (e) {
+        const countBtn = e.target.closest(".count-btn");
+        if (countBtn) {
+          document.querySelectorAll(".count-btn").forEach(function (b) {
+            b.classList.remove("active");
+          });
+          countBtn.classList.add("active");
+          selectedCount = parseInt(countBtn.dataset.count, 10);
+          document.getElementById("custom-count").value = selectedCount;
+          return;
+        }
+
+        if (e.target.closest("#start-btn")) {
+          const customInput = document.getElementById("custom-count");
+          const rawVal = parseInt(customInput.value, 10);
+          if (!isNaN(rawVal)) {
+            selectedCount = Math.min(questionPool.length, Math.max(3, rawVal));
+          }
+          customInput.value = selectedCount;
+
+          activeQuestions = shuffleArray(questionPool).slice(0, selectedCount);
+          currentIdx = 0;
+          score = 0;
+          wrongList = [];
+          answerRecords = [];
+          quizStartedAt = new Date();
+          sessionId = createSessionId();
+
+          document.getElementById("start-screen").classList.add("hidden");
+          document.getElementById("quiz-screen").classList.remove("hidden");
+          renderQuestion();
+          return;
+        }
+
+        if (e.target.closest("#btn-safe")) {
+          answerQuestion(false);
+          return;
+        }
+
+        if (e.target.closest("#btn-scam")) {
+          answerQuestion(true);
+          return;
+        }
+
+        if (e.target.closest("#next-btn")) {
+          currentIdx++;
+          if (currentIdx < activeQuestions.length) {
+            renderQuestion();
+          } else {
+            showResults();
+          }
+          return;
+        }
+
+        if (e.target.closest("#restart-btn")) {
+          window.location.reload();
+        }
+      });
+
+      document.addEventListener("input", function (e) {
+        if (e.target && e.target.id === "custom-count") {
+          document.querySelectorAll(".count-btn").forEach(function (b) {
+            b.classList.remove("active");
+          });
+          const val = parseInt(e.target.value, 10);
+          if (!isNaN(val)) {
+            selectedCount = Math.min(questionPool.length, Math.max(3, val));
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
