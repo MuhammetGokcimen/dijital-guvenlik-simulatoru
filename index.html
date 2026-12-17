@@ -282,6 +282,33 @@
       display: none;
     }
 
+
+    .learning-card {
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 18px;
+      margin: 14px 0;
+    }
+    .learning-card h3 { font-size: 17px; margin-bottom: 8px; color: #e0f2fe; }
+    .learning-card p { margin: 8px 0; }
+    .learning-card ul { margin: 10px 0 10px 20px; color: #cbd5e1; line-height: 1.7; font-size: 14px; }
+    .learning-example { background: rgba(6,182,212,.09); border-left: 3px solid var(--accent); padding: 11px 13px; border-radius: 8px; margin: 12px 0; color: #e2e8f0; font-size: 14px; line-height: 1.6; }
+    .mini-check { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); }
+    .mini-check strong { display:block; margin-bottom: 10px; font-size: 14px; }
+    .mini-options { display:grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .mini-options button { border:1px solid var(--border); border-radius:9px; padding:10px; background:var(--card-soft); color:var(--text); cursor:pointer; font-size:13px; }
+    .mini-options button:disabled { opacity:.72; cursor:default; }
+    .mini-feedback { display:none; margin-top:9px; padding:10px; border-radius:8px; font-size:13px; line-height:1.5; }
+    .mini-feedback.show { display:block; }
+    .mini-feedback.good { background:rgba(34,197,94,.12); color:#dcfce7; border:1px solid rgba(34,197,94,.3); }
+    .mini-feedback.try { background:rgba(239,68,68,.10); color:#fee2e2; border:1px solid rgba(239,68,68,.3); }
+    .learning-intro { margin: 10px 0 16px; }
+    .result-comparison { margin-top:14px; padding:14px; border:1px solid var(--border); border-radius:12px; background:rgba(6,182,212,.08); }
+    .result-comparison strong { color:#67e8f9; }
+    .btn-secondary { margin-top:10px; background:var(--card-soft); color:var(--text); border:1px solid var(--border); }
+    @media (max-width: 540px) { .mini-options { grid-template-columns:1fr; } }
+
     @media (max-width: 540px) {
       .container {
         padding: 20px;
@@ -362,9 +389,20 @@
       <p id="result-comment"></p>
       <p class="status-note" id="form-status">Sonuçlar Google Form'a gönderiliyor...</p>
 
-      <button type="button" class="btn btn-primary" id="restart-btn" style="margin-top: 20px;">
-        Yeni Rastgele Test Başlat
+      <div id="result-comparison" class="result-comparison hidden"></div>
+      <button type="button" class="btn btn-primary hidden" id="result-next" style="margin-top: 20px;">Kişisel eğitimine geç</button>
+      <button type="button" class="btn btn-secondary" id="restart-btn" style="margin-top: 10px;">
+        Yeni Katılımcı Testi Başlat
       </button>
+    </div>
+
+    <div id="learning-screen" class="hidden">
+      <span class="badge">Kişiye Özel Öğrenme</span>
+      <h1>Eksiklerini Birlikte Giderelim</h1>
+      <p class="learning-intro" id="learning-intro">Ön testte zorlandığın konulara göre kısa eğitim kartları hazırlandı. Her kartın sonundaki mini soruyu yanıtla.</p>
+      <div id="learning-modules"></div>
+      <p class="status-note" id="learning-progress">Mini kontroller tamamlandığında son teste geçebilirsin.</p>
+      <button type="button" class="btn btn-primary" id="posttest-btn" disabled>Son Teste Geç</button>
     </div>
   </div>
 
@@ -628,6 +666,36 @@
         }
       ];
 
+      const topicByTag = {
+        "S01-VakifOrg":"alan-adi", "S02-DernekGovTr":"alan-adi", "S08-GitHubAlert":"alan-adi", "S13-KendiUygulama":"alan-adi", "S05-EduTr":"alan-adi", "S07-EDevletSahteOrg":"alan-adi", "S11-UyapOrg":"alan-adi", "S16-TemaResmi":"alan-adi", "S21-GovTrResmi":"alan-adi", "S24-PythonOrg":"alan-adi", "S25-TelifIhlaliOrg":"alan-adi", "S26-FaturaMakbuz":"alan-adi",
+        "S03-Homoglyph":"sahte-adres", "S04-Subdomain":"sahte-adres", "S10-SahteFatura":"sahte-adres", "S12-BordroPhishing":"sahte-adres",
+        "S06-GumrukUcreti":"aciliyet-odeme", "S20-SahteGuvenliOdeme":"aciliyet-odeme", "S22-HgsSahteOrg":"aciliyet-odeme", "S23-IbanDegisikligi":"aciliyet-odeme",
+        "S09-WhatsAppKod":"hesap-guvenligi", "S19-MevcutSifreIsteği":"hesap-guvenligi", "S28-ParolaIhlalUyarisi":"hesap-guvenligi",
+        "S14-CuzdanDrainer":"kisisel-veri", "S15-KimlikIbanAvı":"kisisel-veri",
+        "S17-Quishing":"qr-kod", "S18-ZararliExe":"dosya-indirme", "S27-SahteUygulamaOrg":"dosya-indirme"
+      };
+
+      const lessons = {
+        "alan-adi": { title:"Gerçek siteyi ve alan adını doğrulama", icon:"🌐", summary:"Bir kurumun adı mesajda yazıyor diye bağlantı o kuruma ait olmaz. Güvenilir görünen .org veya .com uzantısı tek başına güven kanıtı değildir.", clues:["Alan adını bağlantıya tıklamadan dikkatlice incele.","Kurumun adresini mesajdaki bağlantıdan değil, kendi bildiğin resmi kanaldan aç.","Beklenmeyen giriş, ödeme veya belge yükleme taleplerini ayrıca doğrula."], example:"Örnek: 'kurum.gov.tr.ornek-site.com' adresinde asıl alan adı 'ornek-site.com' olur. Kurumun adı yalnızca başta geçiyor diye adres resmî sayılmaz.", question:"Bir burs sonucu mesajı bağlantı üzerinden kimlik ve belge yüklemeni istiyor. En güvenli ilk adım hangisi?", options:["Mesajdaki bağlantıyı açıp bilgileri girmek","Kurumun resmî sitesine adresi kendim yazarak girip duyuruyu kontrol etmek"], correct:1, feedback:"Kurumun resmî adresini bağımsız şekilde açmak, sahte bağlantıya gitme riskini azaltır." },
+        "sahte-adres": { title:"Benzer yazımlı ve aldatıcı adresleri fark etme", icon:"🔎", summary:"Dolandırıcılar gerçek adreslere benzeyen harfler, tireler, ek kelimeler veya uzun alt alan adları kullanabilir.", clues:["Harflerin farklı alfabelerden gelip gelmediğine dikkat et.","Alan adını sondan başlayarak değerlendir; markanın adı başka bir sitenin alt alanı olabilir.","Kısaltılmış veya beklenmedik bağlantıları açmak yerine resmî uygulamaya kendin git."], example:"Örnek: 'marka-guvenlik.example.com' adresinin sahibi 'marka' değil, 'example.com' alan adıdır.", question:"Bir mesajdaki adres tanıdığın markaya çok benziyor ama fazladan kelimeler içeriyor. Ne yapmalısın?", options:["Marka adı geçtiği için güvenmek","Bağlantıyı kullanmadan markanın resmî uygulamasından kontrol etmek"], correct:1, feedback:"Benzer yazım ve ek kelimeler taklit için kullanılabilir. Bağımsız doğrulama en güvenli yaklaşımdır." },
+        "aciliyet-odeme": { title:"Acele ettiren ödeme ve ceza mesajları", icon:"⏳", summary:"'Hemen öde', 'hesabın kapanacak' veya 'ceza artacak' gibi ifadeler düşünmeden işlem yaptırmak için kullanılabilir.", clues:["Mesajdaki ödeme bağlantısını kullanma.","Borç veya gönderi durumunu kurumun resmî uygulamasından kontrol et.","Alıcı adı, tutar ve ödeme gerekçesini bağımsız kanaldan doğrula."], example:"Örnek: Beklemediğin bir kargo için küçük bir gümrük ücreti istenirse mesajdaki linke girmek yerine kargo şirketinin resmî uygulamasını aç.", question:"Beklenmedik bir SMS, küçük bir ücret ödenmezse paketin teslim edilmeyeceğini söylüyor. Ne yaparsın?", options:["SMS bağlantısından kart bilgisi girmek","Takip numarasını resmî kargo kanalından kontrol etmek"], correct:1, feedback:"Beklenmedik ödeme taleplerini mesaj bağlantısı dışında, resmî kanaldan doğrulamalısın." },
+        "hesap-guvenligi": { title:"Şifreleri ve doğrulama kodlarını koruma", icon:"🔐", summary:"Tek kullanımlık kodlar ve parolalar hesabının anahtarıdır. Tanıdığın biri istese bile kimseyle paylaşılmamalıdır.", clues:["SMS veya uygulama doğrulama kodunu kimseye gönderme.","Her hesapta farklı ve güçlü parola kullan; mümkünse parola yöneticisinden yararlan.","İki aşamalı doğrulamayı etkinleştir ve şüpheli oturumları resmî uygulamadan kontrol et."], example:"Örnek: 'Telefonum bozuldu, sana gelen 6 haneli kodu gönder' mesajı, tanıdığın birinden gelse bile hesabını ele geçirme girişimi olabilir.", question:"Bir arkadaşın hesabına giriş yapmak için telefonuna gelen doğrulama kodunu istiyor. Ne yapmalısın?", options:["Kodu göndermek","Kodu paylaşmamak ve arkadaşına başka kanaldan ulaşmak"], correct:1, feedback:"Doğrulama kodu yalnızca senin içindir; kimseyle paylaşma." },
+        "kisisel-veri": { title:"Kimlik ve finansal bilgileri koruma", icon:"🛡️", summary:"İş, ödül veya yatırım vaadiyle gereğinden fazla kişisel ya da finansal bilgi istenmesi ciddi bir uyarı işaretidir.", clues:["İş veya ödül vaadinin gerçekliğini bağımsız olarak doğrula.","Kimlik görüntüsü, IBAN, kart bilgisi ve cüzdan erişim izinlerini gelişigüzel paylaşma.","Bir hizmetin gerektirmediği bilgileri isteyen formları doldurma."], example:"Örnek: İşe başlamadan kimlik fotoğrafı ve banka bilgisi isteyen bir teklif, kurum doğrulanmadan kabul edilmemelidir.", question:"Bir iş teklifi, görüşme yapmadan kimlik fotoğrafını ve banka bilgilerini istiyor. En doğru yaklaşım nedir?", options:["Yüksek ücret vaat ettiği için göndermek","İşvereni doğrulamak ve gereksiz hassas bilgileri paylaşmamak"], correct:1, feedback:"İşverenin kimliğini doğrula; gereksiz kişisel ve finansal bilgileri paylaşma." },
+        "qr-kod": { title:"QR kodları güvenli kullanma", icon:"▦", summary:"QR kod, bağlantıyı görünmez hale getirmez; taratıldığında yine bir internet adresine yönlendirir.", clues:["QR kodu taradıktan sonra açılan adresi kontrol et.","Ödeme için açılan sayfanın kurumla gerçekten ilişkili olduğundan emin ol.","Üzerine sonradan yapıştırılmış veya bulunduğu yere uymayan QR etiketlerine dikkat et."], example:"Örnek: Otopark QR kodu kart bilgisi istiyorsa, tabeladaki resmî ödeme yöntemini ayrıca kontrol et.", question:"Bir QR kod taratınca beklenmedik bir ödeme sayfası açılıyor. Ne yapmalısın?", options:["Hemen kart bilgilerini girmek","Sayfayı kapatıp işletmenin resmî ödeme yöntemini doğrulamak"], correct:1, feedback:"QR kodun açtığı sayfa da normal bir bağlantı gibi kontrol edilmelidir." },
+        "dosya-indirme": { title:"Bilinmeyen dosya ve uygulamalardan kaçınma", icon:"📥", summary:"Video izlemek veya kargo takibi yapmak için beklenmedik bir kurulum dosyası indirilmesi risklidir.", clues:["Tanımadığın siteden program veya uygulama indirme.","Güncelleme gerektiğinde cihazın veya yazılımın kendi resmî mağazasını kullan.","Dosya uzantısına ve yayıncı bilgisine dikkat et; şüphedeysen çalıştırma."], example:"Örnek: Bir video sayfası izlemek için ayrıca .exe dosyası kurmanı istiyorsa işlemi durdur.", question:"Bir web sayfası videoyu oynatmak için bilinmeyen bir kurulum dosyası indirmeni istiyor. Ne yaparsın?", options:["Dosyayı indirip çalıştırmak","İndirmeyi reddedip sayfayı kapatmak; gerekirse resmî kaynağı kullanmak"], correct:1, feedback:"Beklenmedik kurulum dosyalarını çalıştırma; yazılımları yalnızca resmî kaynaklardan edin." },
+        "genel": { title:"Her durumda uygulanacak temel güvenlik alışkanlıkları", icon:"🧭", summary:"Bir mesajın güvenli olup olmadığını yalnızca yazımına bakarak anlayamazsın. Kaynağı, isteği ve bağlamı birlikte değerlendir.", clues:["Beklenmedik bağlantılara tıklamadan önce doğrula.","Şifre, doğrulama kodu veya kart bilgisi isteyen mesajlara temkinli yaklaş.","Şüpheli bir durumda işlemi durdur ve kuruma bağımsız kanaldan ulaş."], example:"Örnek: Acil işlem isteyen bir mesaj geldiğinde önce dur, kaynağı kontrol et ve resmî kanaldan doğrula.", question:"Şüpheli görünen bir mesaj aldığında en iyi genel yaklaşım hangisidir?", options:["Aceleyle mesajdaki talimatları uygulamak","Durmak, kaynağı kontrol etmek ve bağımsız kanaldan doğrulamak"], correct:1, feedback:"Durup doğrulamak, pek çok dijital dolandırıcılık riskini azaltır." }
+      };
+
+      let phase = "pre";
+      let participantId = null;
+      let preScore = 0;
+      let preTotal = 0;
+      let prePercentage = 0;
+      let preWrongTags = [];
+      let targetTopics = [];
+      let preQuestionTags = [];
+      let answeredChecks = new Set();
+
       let selectedCount = 10;
       let activeQuestions = [];
       let currentIdx = 0;
@@ -708,6 +776,102 @@
         nextBtn.classList.remove("hidden");
       }
 
+      function getTopic(tag) { return topicByTag[tag] || "genel"; }
+
+      function isEndpointConfigured() {
+        return !!DATA_ENDPOINT_URL && !DATA_ENDPOINT_URL.includes("APPS_SCRIPT_WEB_APP_URL_BURAYA");
+      }
+
+      function submitStageResults(stage, startedAt, stageSessionId, topics) {
+        if (!isEndpointConfigured()) return;
+        const completedAt = new Date();
+        const payload = {
+          sessionId: stageSessionId,
+          parentSessionId: participantId,
+          stage: stage,
+          learningTopics: topics || [],
+          startedAt: startedAt ? startedAt.toISOString() : null,
+          completedAt: completedAt.toISOString(),
+          durationSeconds: startedAt ? Math.round((completedAt - startedAt) / 1000) : null,
+          questionCount: activeQuestions.length,
+          score: score,
+          percentage: Math.round((score / activeQuestions.length) * 1000) / 10,
+          answers: answerRecords
+        };
+        fetch(DATA_ENDPOINT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        }).catch(function () {});
+      }
+
+      function renderLearningModules() {
+        const host = document.getElementById("learning-modules");
+        host.innerHTML = "";
+        answeredChecks = new Set();
+        const topics = targetTopics.length ? targetTopics : ["genel"];
+        document.getElementById("learning-intro").textContent = targetTopics.length
+          ? "Ön testte yanlış yanıtladığın konulara göre aşağıdaki kısa eğitimler seçildi. Her kartın sonundaki mini kontrolü yanıtla."
+          : "Ön testte tüm soruları doğru yanıtladın. Bilgilerini pekiştirmek için genel güvenlik eğitimini incele.";
+        topics.forEach(function (topic, index) {
+          const lesson = lessons[topic] || lessons.genel;
+          const card = document.createElement("section");
+          card.className = "learning-card";
+          card.innerHTML = "<h3></h3><p></p><ul></ul><div class='learning-example'></div><div class='mini-check'><strong></strong><div class='mini-options'></div><div class='mini-feedback'></div></div>";
+          card.querySelector("h3").textContent = lesson.icon + "  " + lesson.title;
+          card.querySelector("p").textContent = lesson.summary;
+          const ul = card.querySelector("ul");
+          lesson.clues.forEach(function (clue) { const li = document.createElement("li"); li.textContent = clue; ul.appendChild(li); });
+          card.querySelector(".learning-example").textContent = lesson.example;
+          card.querySelector(".mini-check strong").textContent = "Mini kontrol: " + lesson.question;
+          const options = card.querySelector(".mini-options");
+          lesson.options.forEach(function (option, optionIndex) {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.textContent = option;
+            button.dataset.topic = topic;
+            button.dataset.answer = String(optionIndex);
+            button.dataset.correct = String(lesson.correct);
+            button.dataset.feedback = lesson.feedback;
+            options.appendChild(button);
+          });
+          card.dataset.topic = topic;
+          host.appendChild(card);
+        });
+        updateLearningProgress();
+      }
+
+      function updateLearningProgress() {
+        const total = document.querySelectorAll("#learning-modules .learning-card").length;
+        const done = answeredChecks.size;
+        document.getElementById("learning-progress").textContent = done + " / " + total + " mini kontrol tamamlandı.";
+        document.getElementById("posttest-btn").disabled = done !== total;
+      }
+
+      function startPostTest() {
+        const used = new Set(preQuestionTags);
+        const topicPool = questionPool.filter(function (q) { return targetTopics.includes(getTopic(q.tag)); });
+        let candidates = shuffleArray(topicPool.filter(function (q) { return !used.has(q.tag); }));
+        if (candidates.length < 3) {
+          const sameTopicRepeats = shuffleArray(topicPool.filter(function (q) { return !candidates.some(function (c) { return c.tag === q.tag; }); }));
+          candidates = candidates.concat(sameTopicRepeats);
+        }
+        if (candidates.length < 3) {
+          const extras = shuffleArray(questionPool.filter(function (q) { return !candidates.some(function (c) { return c.tag === q.tag; }); }));
+          candidates = candidates.concat(extras);
+        }
+        if (candidates.length < 3) candidates = shuffleArray(questionPool);
+        activeQuestions = candidates.slice(0, Math.min(5, candidates.length));
+        currentIdx = 0; score = 0; wrongList = []; answerRecords = [];
+        phase = "post";
+        quizStartedAt = new Date();
+        sessionId = participantId + "-son";
+        document.getElementById("learning-screen").classList.add("hidden");
+        document.getElementById("quiz-screen").classList.remove("hidden");
+        renderQuestion();
+      }
+
       function showResults() {
         document.getElementById("progress-fill").style.width = "100%";
         document.getElementById("quiz-screen").classList.add("hidden");
@@ -715,49 +879,37 @@
 
         const total = activeQuestions.length;
         const ratio = score / total;
+        const percentage = Math.round(ratio * 100);
         document.getElementById("final-score").textContent = score + " / " + total;
 
         let comment = "";
-        if (ratio >= 0.8) {
-          comment = "Sağlam analiz: Alt alan adlarını, benzer karakterleri ve sosyal mühendislik oyunlarını kolayca yakaladın.";
-        } else if (ratio >= 0.5) {
-          comment = "Orta-iyi seviye: Bazı detayları fark ettin ama kurnaz tuzaklarda açık verebiliyorsun. Açıklamalardaki alan adı ve bağlam notlarına göz at.";
-        } else {
-          comment = "Zor seviyede açık çok: Saldırganlar tam da bu ince detaylardan vuruyor. Her bağlantıda kök alan adını ve isteğin kaynağını mutlaka kontrol et.";
-        }
+        if (ratio >= 0.8) comment = "Güzel sonuç! Dijital güvenlik işaretlerinin çoğunu doğru değerlendirdin.";
+        else if (ratio >= 0.5) comment = "İyi bir başlangıç. Bazı dijital güvenlik işaretlerini tekrar etmek faydalı olacak.";
+        else comment = "Bu konularda pratik yapmak faydalı olacak. Sana özel kısa eğitimleri inceleyebilirsin.";
         document.getElementById("result-comment").textContent = comment;
 
         const statusEl = document.getElementById("form-status");
-        if (!DATA_ENDPOINT_URL || DATA_ENDPOINT_URL.includes("APPS_SCRIPT_WEB_APP_URL_BURAYA")) {
-          statusEl.textContent = "Test tamamlandı. Veri kaydı henüz etkin değil; proje yöneticisinin kayıt bağlantısını tanımlaması gerekiyor.";
-          return;
+        const nextBtn = document.getElementById("result-next");
+        const comparison = document.getElementById("result-comparison");
+        comparison.classList.add("hidden");
+        if (phase === "pre") {
+          preScore = score; preTotal = total; prePercentage = percentage;
+          preWrongTags = wrongList.slice();
+          preQuestionTags = activeQuestions.map(function (q) { return q.tag; });
+          targetTopics = Array.from(new Set(preWrongTags.map(getTopic)));
+          submitStageResults("Ön test", quizStartedAt, participantId + "-on", targetTopics);
+          statusEl.textContent = isEndpointConfigured() ? "Ön test sonucu anonim kayıt sistemine gönderildi." : "Kayıt bağlantısı tanımlı değil; ön test sonucu yalnızca bu ekranda gösteriliyor.";
+          nextBtn.textContent = "Kişisel eğitimine geç";
+          nextBtn.classList.remove("hidden");
+        } else {
+          submitStageResults("Son test", quizStartedAt, participantId + "-son", targetTopics);
+          statusEl.textContent = isEndpointConfigured() ? "Son test sonucu anonim kayıt sistemine gönderildi." : "Kayıt bağlantısı tanımlı değil; son test sonucu yalnızca bu ekranda gösteriliyor.";
+          const delta = percentage - prePercentage;
+          const deltaText = delta > 0 ? "%" + delta + " puanlık artış" : delta < 0 ? "%" + Math.abs(delta) + " puanlık düşüş" : "aynı başarı yüzdesi";
+          comparison.innerHTML = "<strong>Gelişim karşılaştırması</strong><p>Ön test: " + preScore + "/" + preTotal + " (%" + prePercentage + ")</p><p>Son test: " + score + "/" + total + " (%" + percentage + ")</p><p>Sonuç: " + deltaText + ". Bu kısa testler öğrenme hakkında fikir verir; tek başına kesin ölçüm değildir.</p>";
+          comparison.classList.remove("hidden");
+          nextBtn.classList.add("hidden");
         }
-
-        const completedAt = new Date();
-        const payload = {
-          sessionId: sessionId,
-          startedAt: quizStartedAt ? quizStartedAt.toISOString() : null,
-          completedAt: completedAt.toISOString(),
-          durationSeconds: quizStartedAt ? Math.round((completedAt - quizStartedAt) / 1000) : null,
-          questionCount: total,
-          score: score,
-          percentage: Math.round(ratio * 1000) / 10,
-          answers: answerRecords
-        };
-
-        statusEl.textContent = "Sonuçların anonim istatistiklere gönderilmesi deneniyor...";
-        fetch(DATA_ENDPOINT_URL, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(payload)
-        })
-          .then(function () {
-            statusEl.textContent = "Sonuç gönderim isteği iletildi. Katkın için teşekkürler!";
-          })
-          .catch(function () {
-            statusEl.textContent = "Sonuçların ekranda hazır; ancak veri gönderiminde bağlantı hatası oluştu.";
-          });
       }
 
       document.addEventListener("click", function (e) {
@@ -772,6 +924,33 @@
           return;
         }
 
+        const miniChoice = e.target.closest(".mini-options button");
+        if (miniChoice) {
+          const card = miniChoice.closest(".learning-card");
+          const topic = miniChoice.dataset.topic;
+          if (answeredChecks.has(topic)) return;
+          const isRight = miniChoice.dataset.answer === miniChoice.dataset.correct;
+          card.querySelectorAll(".mini-options button").forEach(function (b) { b.disabled = true; });
+          const feedback = card.querySelector(".mini-feedback");
+          feedback.textContent = (isRight ? "Doğru. " : "Bu seçenek doğru değil. ") + miniChoice.dataset.feedback;
+          feedback.className = "mini-feedback show " + (isRight ? "good" : "try");
+          answeredChecks.add(topic);
+          updateLearningProgress();
+          return;
+        }
+
+        if (e.target.closest("#result-next")) {
+          document.getElementById("result-screen").classList.add("hidden");
+          document.getElementById("learning-screen").classList.remove("hidden");
+          renderLearningModules();
+          return;
+        }
+
+        if (e.target.closest("#posttest-btn")) {
+          startPostTest();
+          return;
+        }
+
         if (e.target.closest("#start-btn")) {
           const customInput = document.getElementById("custom-count");
           const rawVal = parseInt(customInput.value, 10);
@@ -780,15 +959,19 @@
           }
           customInput.value = selectedCount;
 
+          phase = "pre";
+          participantId = createSessionId();
           activeQuestions = shuffleArray(questionPool).slice(0, selectedCount);
           currentIdx = 0;
           score = 0;
           wrongList = [];
           answerRecords = [];
           quizStartedAt = new Date();
-          sessionId = createSessionId();
+          sessionId = participantId + "-on";
 
           document.getElementById("start-screen").classList.add("hidden");
+          document.getElementById("result-screen").classList.add("hidden");
+          document.getElementById("learning-screen").classList.add("hidden");
           document.getElementById("quiz-screen").classList.remove("hidden");
           renderQuestion();
           return;
