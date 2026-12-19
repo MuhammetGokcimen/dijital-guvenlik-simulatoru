@@ -349,9 +349,6 @@ button:focus-visible{outline:3px solid #55e5ff;outline-offset:3px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
 
 
-.stats-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}.stat-card{padding:17px;border:1px solid rgba(64,175,255,.25);background:linear-gradient(145deg,rgba(10,67,125,.38),rgba(8,23,53,.72));border-radius:15px}.stat-card span{display:block;color:#9db8dc;font-size:12px;margin-bottom:8px}.stat-card strong{font-size:25px;color:#70e8ff}.dash-subtitle{font-size:16px;margin:22px 0 12px}.recent-chart,.growth-chart{display:flex;align-items:end;gap:7px;min-height:150px;padding:15px;border:1px solid rgba(64,175,255,.2);border-radius:14px;background:rgba(3,15,37,.5);overflow-x:auto}.chart-col{flex:1;min-width:20px;display:flex;flex-direction:column;align-items:center;justify-content:end;height:125px;gap:6px}.chart-bar{width: min(100%,28px);min-height:3px;border-radius:7px 7px 2px 2px;background:linear-gradient(180deg,#38e7ff,#1769ef);box-shadow:0 0 12px rgba(0,190,255,.28)}.chart-label{font-size:9px;color:#90a9ce}.chart-value{font-size:10px;color:#d9f6ff}.growth-pair{min-width:105px;flex:1;padding:10px;border:1px solid rgba(64,175,255,.18);border-radius:12px;background:rgba(7,29,65,.55)}.growth-pair strong{display:block;color:#6deaff;margin-bottom:8px}.compare-track{height:8px;border-radius:9px;background:#142c50;margin:7px 0;overflow:hidden}.compare-track i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#16b9e9,#3479ff)}.table-wrap{overflow-x:auto;margin:14px 0}.stats-table{width:100%;border-collapse:collapse;font-size:12px}.stats-table th,.stats-table td{padding:10px;text-align:left;border-bottom:1px solid rgba(130,170,220,.15);white-space:nowrap}.stats-table th{color:#75eaff}.stats-table td{color:#d1e3fa}
-@media(max-width:650px){.stats-grid{grid-template-columns:1fr}.recent-chart,.growth-chart{min-height:130px}}
-
   </style>
 </head>
 <body>
@@ -427,7 +424,7 @@ button:focus-visible{outline:3px solid #55e5ff;outline-offset:3px}
 
     <div id="result-screen" class="hidden">
       <span class="badge">Simülasyon Tamamlandı</span>
-      <h1>Sonuç Raporun</h1>
+      <h1>Test Tamamlandı</h1>
       <div class="score-big" id="final-score">0 / 10</div>
       <p id="result-comment"></p>
       <p class="status-note" id="form-status">Test sonucu anonim kayıt sistemine gönderiliyor...</p>
@@ -437,35 +434,6 @@ button:focus-visible{outline:3px solid #55e5ff;outline-offset:3px}
       <button type="button" class="btn btn-secondary" id="restart-btn" style="margin-top: 10px;">
         Yeni Katılımcı Testi Başlat
       </button>
-    </div>
-
-
-    <div id="results-dashboard" class="hidden">
-      <span class="badge">Kişisel Panel</span>
-      <h1>Son 20 Testimin Sonuçları</h1>
-      <p class="status-note" id="stats-status">İstatistikler yükleniyor...</p>
-      <div class="stats-grid">
-        <div class="stat-card"><span>Test sayısı</span><strong id="stat-count">—</strong></div>
-        <div class="stat-card"><span>Ortalama başarı</span><strong id="stat-average">—</strong></div>
-        <div class="stat-card"><span>En yüksek başarı</span><strong id="stat-best">—</strong></div>
-      </div>
-      <h2 class="dash-subtitle">Son testlerin başarı oranı</h2>
-      <div id="recent-chart" class="recent-chart"><p>Henüz veri yok.</p></div>
-      <div class="table-wrap"><table class="stats-table"><thead><tr><th>Tarih</th><th>Aşama</th><th>Doğru</th><th>Başarı</th></tr></thead><tbody id="recent-rows"></tbody></table></div>
-      <button class="btn btn-secondary" id="refresh-stats" type="button">İstatistikleri yenile</button>
-    </div>
-    <div id="growth-dashboard" class="hidden">
-      <span class="badge">Kişisel Gelişim</span><h1>Gelişim Raporum</h1>
-      <p class="status-note" id="growth-status">Gelişim verileri yükleniyor...</p>
-      <div class="stats-grid">
-        <div class="stat-card"><span>Karşılaştırılan test süreci</span><strong id="growth-count">—</strong></div>
-        <div class="stat-card"><span>Ortalama gelişim</span><strong id="growth-average">—</strong></div>
-        <div class="stat-card"><span>Bu kullanıcının puanı artan süreçleri</span><strong id="growth-improved">—</strong></div>
-      </div>
-      <h2 class="dash-subtitle">Ön test – Son test karşılaştırması</h2>
-      <div id="growth-chart" class="growth-chart"><p>Henüz eşleşmiş veri yok.</p></div>
-      <p class="status-note">Bu rapor yalnızca bu tarayıcıya ait anonim katılımcı koduyla kaydedilen ön test ve son testlerini gösterir.</p>
-      <button class="btn btn-secondary" id="refresh-growth" type="button">Raporu yenile</button>
     </div>
     <div id="learning-screen" class="hidden">
       <span class="badge">Dijital Güvenlik Rehberi</span>
@@ -493,24 +461,7 @@ button:focus-visible{outline:3px solid #55e5ff;outline-offset:3px}
     (function () {
       // Google Apps Script web uygulamanızı dağıttıktan sonra URL'yi buraya ekleyin.
       const DATA_ENDPOINT_URL = "https://script.google.com/macros/s/AKfycbx3aeMUPMy-ejRrULEYqDiJ4VAtzhnCiOCP_AsFeif1kV_UmsPoBJKfgla0Lr8kIRm5/exec";
-      const PARTICIPANT_STORAGE_KEY = "dg_anonymous_participant_v1";
-      function getParticipantKey() {
-        try {
-          let key = localStorage.getItem(PARTICIPANT_STORAGE_KEY);
-          if (!key) {
-            key = "kat-" + createSessionId();
-            localStorage.setItem(PARTICIPANT_STORAGE_KEY, key);
-          }
-          return key;
-        } catch (e) {
-          // Depolama kapalıysa bu sekme için geçici kimlik kullanılır.
-          return window.__dgTemporaryParticipant || (window.__dgTemporaryParticipant = "kat-" + createSessionId());
-        }
-      }
-      const participantKey = getParticipantKey();
       let soundEnabled = true;
-      let hasCompletedTest = false;
-      let currentPage = "test";
       let audioContext = null;
       function playUiTone(kind) {
         if (!soundEnabled) return;
@@ -837,7 +788,6 @@ button:focus-visible{outline:3px solid #55e5ff;outline-offset:3px}
       let wrongList = [];
       let answerRecords = [];
       let quizStartedAt = null;
-      let sessionId = null;
 
       function createSessionId() {
         if (window.crypto && typeof window.crypto.randomUUID === "function") {
@@ -923,7 +873,7 @@ button:focus-visible{outline:3px solid #55e5ff;outline-offset:3px}
         const payload = {
           sessionId: stageSessionId,
           parentSessionId: participantId,
-          participantKey: participantKey,
+          participantKey: participantId,
           stage: stage,
           learningTopics: topics || [],
           startedAt: startedAt ? startedAt.toISOString() : null,
@@ -1001,14 +951,12 @@ button:focus-visible{outline:3px solid #55e5ff;outline-offset:3px}
         currentIdx = 0; score = 0; wrongList = []; answerRecords = [];
         phase = "post";
         quizStartedAt = new Date();
-        sessionId = participantId + "-son";
         document.getElementById("learning-screen").classList.add("hidden");
         document.getElementById("quiz-screen").classList.remove("hidden");
         renderQuestion();
       }
 
       function showResults() {
-        hasCompletedTest = true;
         document.getElementById("progress-fill").style.width = "100%";
         document.getElementById("quiz-screen").classList.add("hidden");
         document.getElementById("result-screen").classList.remove("hidden");
@@ -1033,14 +981,14 @@ button:focus-visible{outline:3px solid #55e5ff;outline-offset:3px}
           preQuestionTags = activeQuestions.map(function (q) { return q.tag; });
           targetTopics = Array.from(new Set(preWrongTags.map(getTopic)));
           submitStageResults("Ön test", quizStartedAt, participantId + "-on", targetTopics);
-          statusEl.textContent = isEndpointConfigured() ? "Ön test sonucu anonim kayıt sistemine gönderildi." : "Kayıt bağlantısı tanımlı değil; ön test sonucu yalnızca bu ekranda gösteriliyor.";
+          statusEl.textContent = isEndpointConfigured() ? "Ön test için anonim kayıt isteği gönderildi." : "Kayıt bağlantısı tanımlı değil; ön test sonucu yalnızca bu ekranda gösteriliyor.";
           guidedLearningFlow = true;
           document.getElementById("continue-learning-btn").classList.remove("hidden");
         } else {
           guidedLearningFlow = false;
           document.getElementById("continue-learning-btn").classList.add("hidden");
           submitStageResults("Son test", quizStartedAt, participantId + "-son", targetTopics);
-          statusEl.textContent = isEndpointConfigured() ? "Son test sonucu anonim kayıt sistemine gönderildi." : "Kayıt bağlantısı tanımlı değil; son test sonucu yalnızca bu ekranda gösteriliyor.";
+          statusEl.textContent = isEndpointConfigured() ? "Son test için anonim kayıt isteği gönderildi." : "Kayıt bağlantısı tanımlı değil; son test sonucu yalnızca bu ekranda gösteriliyor.";
           const delta = percentage - prePercentage;
           const deltaText = delta > 0 ? delta + " yüzde puanlık artış" : delta < 0 ? Math.abs(delta) + " yüzde puanlık düşüş" : "aynı başarı yüzdesi";
           comparison.innerHTML = "<strong>Gelişim karşılaştırması</strong><p>Ön test: " + preScore + "/" + preTotal + " (%" + prePercentage + ")</p><p>Son test: " + score + "/" + total + " (%" + percentage + ")</p><p>Sonuç: " + deltaText + ". Bu kısa testler öğrenme hakkında fikir verir; tek başına kesin ölçüm değildir.</p>";
@@ -1048,61 +996,17 @@ button:focus-visible{outline:3px solid #55e5ff;outline-offset:3px}
         }
       }
 
-
-      function requestStats(callback) {
-        if (!isEndpointConfigured()) { callback(null, "Google Sheets bağlantısı tanımlı değil."); return; }
-        const cb = "dgStats_" + Date.now() + "_" + Math.floor(Math.random()*10000);
-        const script = document.createElement("script");
-        const timer = setTimeout(function(){ cleanup(); callback(null,"İstatistikler alınamadı. Apps Script'in yeni sürümünü dağıttığından emin ol."); },10000);
-        function cleanup(){ clearTimeout(timer); try{ delete window[cb]; }catch(e){} if(script.parentNode)script.parentNode.removeChild(script); }
-        window[cb] = function(data){ cleanup(); callback(data,null); };
-        script.onerror = function(){ cleanup(); callback(null,"Veri bağlantısı kurulamadı."); };
-        script.src = DATA_ENDPOINT_URL + (DATA_ENDPOINT_URL.indexOf("?")>=0?"&":"?") + "action=stats&participantKey=" + encodeURIComponent(participantKey) + "&callback=" + cb;
-        document.body.appendChild(script);
-      }
-      function renderStats() {
-        document.getElementById("stats-status").textContent="İstatistikler yükleniyor...";
-        requestStats(function(data,error){
-          if(error || !data || !data.ok){document.getElementById("stats-status").textContent=error || "İstatistik verisi okunamadı.";return;}
-          const tests=data.recentTests||[]; const avg=tests.length?tests.reduce((a,x)=>a+Number(x.percentage||0),0)/tests.length:0;
-          document.getElementById("stat-count").textContent=tests.length;
-          document.getElementById("stat-average").textContent=tests.length?"%"+avg.toFixed(1):"—";
-          document.getElementById("stat-best").textContent=tests.length?"%"+Math.max.apply(null,tests.map(x=>Number(x.percentage)||0)).toFixed(1):"—";
-          document.getElementById("stats-status").textContent=tests.length?"Bu tarayıcıya ait anonim hesabın son "+tests.length+" testi gösteriliyor.":"Bu anonim kullanıcı koduyla henüz test kaydı bulunmuyor. Önceki kayıtlar farklı bir tarayıcıda veya eski toplu kayıt sisteminde tutulmuş olabilir.";
-          const chart=document.getElementById("recent-chart"); chart.innerHTML="";
-          tests.slice().reverse().forEach(function(t,i){const v=Math.max(0,Math.min(100,Number(t.percentage)||0));const col=document.createElement("div");col.className="chart-col";col.innerHTML='<span class="chart-value">'+Math.round(v)+'%</span><div class="chart-bar" style="height:'+Math.max(3,v)+'%"></div><span class="chart-label">'+(i+1)+'</span>';chart.appendChild(col);});
-          const tbody=document.getElementById("recent-rows");tbody.innerHTML="";
-          tests.forEach(function(t){const tr=document.createElement("tr");const date=t.completedAt?new Date(t.completedAt).toLocaleDateString("tr-TR"):"—";[date,t.stage||"Test",(t.score||0)+"/"+(t.questionCount||0),"%"+Number(t.percentage||0).toFixed(1)].forEach(function(v){const td=document.createElement("td");td.textContent=v;tr.appendChild(td);});tbody.appendChild(tr);});
-        });
-      }
-      function renderGrowth() {
-        document.getElementById("growth-status").textContent="Gelişim verileri yükleniyor...";
-        requestStats(function(data,error){
-          if(error || !data || !data.ok){document.getElementById("growth-status").textContent=error || "Gelişim verisi okunamadı.";return;}
-          const pairs=data.improvements||[];const improved=pairs.filter(x=>x.delta>0).length;const avg=pairs.length?pairs.reduce((a,x)=>a+x.delta,0)/pairs.length:0;
-          document.getElementById("growth-count").textContent=pairs.length;
-          document.getElementById("growth-average").textContent=pairs.length?(avg>0?"+":"")+avg.toFixed(1)+" puan":"—";
-          document.getElementById("growth-improved").textContent=pairs.length?improved+" / "+pairs.length:"—";
-          document.getElementById("growth-improved").title = "Bu anonim kullanıcının kendi ön test-son test eşleşmelerinde başarı yüzdesi artan süreç sayısı.";
-          document.getElementById("growth-status").textContent=pairs.length?"Yalnızca senin anonim kullanıcı koduna ait ön test–son test eşleşmeleri gösteriliyor.":"Henüz bu anonim kullanıcı koduna ait eşleşmiş ön test–son test yok. Gelişim karşılaştırması için bir test sürecini tamamlamalısın.";
-          const host=document.getElementById("growth-chart");host.innerHTML="";
-          pairs.slice(0,12).forEach(function(x,i){const el=document.createElement("div");el.className="growth-pair";const sign=x.delta>0?"+":"";el.innerHTML='<strong>Test süreci '+(i+1)+'</strong><small>Ön test: %'+Number(x.pre).toFixed(1)+'</small><div class="compare-track"><i style="width:'+Math.max(0,Math.min(100,x.pre))+'%"></i></div><small>Son test: %'+Number(x.post).toFixed(1)+'</small><div class="compare-track"><i style="width:'+Math.max(0,Math.min(100,x.post))+'%"></i></div><small style="color:'+(x.delta>=0?'#65e8b4':'#ff9c9c')+'">'+sign+Number(x.delta).toFixed(1)+' puan</small>';host.appendChild(el);});
-        });
-      }
-
       function showPage(page) {
-        currentPage = page;
-        const screens = ["start-screen", "quiz-screen", "result-screen", "learning-screen", "results-dashboard", "growth-dashboard"];
-        screens.forEach(function (id) { document.getElementById(id).classList.add("hidden"); });
+        ["start-screen", "quiz-screen", "result-screen", "learning-screen"].forEach(function (id) {
+          document.getElementById(id).classList.add("hidden");
+        });
         document.querySelectorAll(".nav-item").forEach(function (item) {
           item.classList.toggle("active", item.dataset.page === page);
         });
         if (page === "test") {
-          document.getElementById(phase === "pre" && quizStartedAt && currentIdx < activeQuestions.length ? "quiz-screen" : "start-screen").classList.remove("hidden");
-        } else if (page === "results") {
-          document.getElementById("results-dashboard").classList.remove("hidden"); renderStats();
-        } else if (page === "report") {
-          document.getElementById("growth-dashboard").classList.remove("hidden"); renderGrowth();
+          const screen = phase === "pre" && quizStartedAt && currentIdx < activeQuestions.length
+            ? "quiz-screen" : "start-screen";
+          document.getElementById(screen).classList.remove("hidden");
         } else if (page === "learning") {
           guidedLearningFlow = false;
           document.getElementById("guided-post-btn").classList.add("hidden");
@@ -1110,11 +1014,10 @@ button:focus-visible{outline:3px solid #55e5ff;outline-offset:3px}
           document.getElementById("learning-screen").classList.remove("hidden");
         }
       }
+
       document.addEventListener("click", function (e) {
         const nav = e.target.closest(".nav-item[data-page]");
         if (nav) { showPage(nav.dataset.page); return; }
-        if (e.target.closest("#refresh-stats")) { renderStats(); return; }
-        if (e.target.closest("#refresh-growth")) { renderGrowth(); return; }
         const countBtn = e.target.closest(".count-btn");
         if (countBtn) {
           document.querySelectorAll(".count-btn").forEach(function (b) {
@@ -1174,7 +1077,6 @@ button:focus-visible{outline:3px solid #55e5ff;outline-offset:3px}
           wrongList = [];
           answerRecords = [];
           quizStartedAt = new Date();
-          sessionId = participantId + "-on";
 
           document.getElementById("start-screen").classList.add("hidden");
           document.getElementById("result-screen").classList.add("hidden");
