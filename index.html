@@ -361,8 +361,6 @@ button:focus-visible{outline:3px solid #55e5ff;outline-offset:3px}
       <div class="brand-title">Dijital Güvenlik<br>Simülatörü</div>
       <div class="brand-sub">Test et · Öğren · Koru</div>
       <button type="button" class="nav-item active" data-page="test"><span class="nav-icon">◉</span> Güvenlik Testi</button>
-      <button type="button" class="nav-item" data-page="results"><span class="nav-icon">▥</span> Sonuçlar</button>
-      <button type="button" class="nav-item" data-page="report"><span class="nav-icon">⌁</span> Gelişim Raporu</button>
       <button type="button" class="nav-item" data-page="learning"><span class="nav-icon">✦</span> Eğitim Modülü</button>
       <div class="tip-card"><strong>✦ Güvenlik İpucu</strong><p>Şüpheli bağlantılara tıklamadan önce adresi ve göndereni kontrol et.</p></div>
     </aside>
@@ -432,7 +430,7 @@ button:focus-visible{outline:3px solid #55e5ff;outline-offset:3px}
       <h1>Sonuç Raporun</h1>
       <div class="score-big" id="final-score">0 / 10</div>
       <p id="result-comment"></p>
-      <p class="status-note" id="form-status">Sonuçlar Google Form'a gönderiliyor...</p>
+      <p class="status-note" id="form-status">Test sonucu anonim kayıt sistemine gönderiliyor...</p>
 
       <div id="result-comparison" class="result-comparison hidden"></div>
       <button type="button" class="btn btn-primary hidden" id="continue-learning-btn" style="margin-top:10px;">Bilgilendirme aşamasına geç</button>
@@ -494,7 +492,8 @@ button:focus-visible{outline:3px solid #55e5ff;outline-offset:3px}
   <script>
     (function () {
       // Google Apps Script web uygulamanızı dağıttıktan sonra URL'yi buraya ekleyin.
-      const DATA_ENDPOINT_URL = "https://script.google.com/macros/s/AKfycbxL1VvXKvv2VFfEIplNdD4K11OTidf8XoAmnFFQL2K8yYc5Ca7QYdaUxxpEttH94n3Njg/exec";
+      const DATA_ENDPOINT_URL = "https://script.google.com/macros/s/AKfycbx3aeMUPMy-ejRrULEYqDiJ4VAtzhnCiOCP_AsFeif1kV_UmsPoBJKfgla0Lr8kIRm5/exec";
+      const PARTICIPANT_STORAGE_KEY = "dg_anonymous_participant_v1";
       function getParticipantKey() {
         try {
           let key = localStorage.getItem(PARTICIPANT_STORAGE_KEY);
@@ -1043,7 +1042,7 @@ button:focus-visible{outline:3px solid #55e5ff;outline-offset:3px}
           submitStageResults("Son test", quizStartedAt, participantId + "-son", targetTopics);
           statusEl.textContent = isEndpointConfigured() ? "Son test sonucu anonim kayıt sistemine gönderildi." : "Kayıt bağlantısı tanımlı değil; son test sonucu yalnızca bu ekranda gösteriliyor.";
           const delta = percentage - prePercentage;
-          const deltaText = delta > 0 ? "%" + delta + " puanlık artış" : delta < 0 ? "%" + Math.abs(delta) + " puanlık düşüş" : "aynı başarı yüzdesi";
+          const deltaText = delta > 0 ? delta + " yüzde puanlık artış" : delta < 0 ? Math.abs(delta) + " yüzde puanlık düşüş" : "aynı başarı yüzdesi";
           comparison.innerHTML = "<strong>Gelişim karşılaştırması</strong><p>Ön test: " + preScore + "/" + preTotal + " (%" + prePercentage + ")</p><p>Son test: " + score + "/" + total + " (%" + percentage + ")</p><p>Sonuç: " + deltaText + ". Bu kısa testler öğrenme hakkında fikir verir; tek başına kesin ölçüm değildir.</p>";
           comparison.classList.remove("hidden");
         }
